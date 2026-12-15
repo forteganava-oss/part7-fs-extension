@@ -1,9 +1,9 @@
 
 import { useNavigate } from "react-router"
-import {useField} from '../hooks'
+import {useAnecdotes, useField} from '../hooks'
 
-const CreateNew = ({ addAnecdote }) => {
-  
+const CreateNew = () => {
+  const {addAnecdote} = useAnecdotes()
   const navigate = useNavigate()
   const {reset: resetContent, ...content} = useField('text')
   const {reset: resetAuthor, ...author} = useField('text')
