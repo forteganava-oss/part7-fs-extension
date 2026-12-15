@@ -5,14 +5,19 @@ import {useField} from '../hooks'
 const CreateNew = ({ addAnecdote }) => {
   
   const navigate = useNavigate()
-  const content = useField('text')
-  const author = useField('text')
-  const info = useField('text')
+  const {reset: resetContent, ...content} = useField('text')
+  const {reset: resetAuthor, ...author} = useField('text')
+  const {reset: resetInfo, ...info} = useField('text')
 
   const handleSubmit = (e) => {
     e.preventDefault()
     addAnecdote({ content: content.value, author: author.value, info: info.value, votes: 0 })
     navigate("/")
+  }
+  const handleReset = () => {
+    resetContent()
+    resetAuthor()
+    resetInfo()
   }
 
   return (
@@ -37,7 +42,8 @@ const CreateNew = ({ addAnecdote }) => {
            {...info}
           />
         </div>
-        <button>create</button>
+        <button type="submit">create</button>
+        <button type="button" onClick={handleReset}>reset</button>
       </form>
     </div>
   )
