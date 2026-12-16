@@ -1,14 +1,16 @@
 import { Alert, Box } from '@mui/material'
+import { useNotificationMessage } from '../utils/store';
 
-const Notification = ({ message }) => {
-  if (message === null) {
+const Notification = () => {
+  const notificationMessage = useNotificationMessage()
+  if (notificationMessage.text === null) {
     return null
   }
 
   return (
     <Box sx={{ position: 'fixed', top: 16, left: '50%', zIndex: theme => theme.zIndex.snackbar, transform: 'translateX(-50%)', width: 'min(calc(100% - 32px), 520px)' }}>
       <Alert
-        severity={message.type === 'success' ? 'success' : 'error'}
+        severity={notificationMessage.type === 'success' ? 'success' : 'error'}
         role="status"
         variant="filled"
         sx={{
@@ -18,7 +20,7 @@ const Notification = ({ message }) => {
           '& .MuiAlert-message': { fontWeight: 600 },
         }}
       >
-        {message.text}
+        {notificationMessage.text}
       </Alert>
     </Box>
   )

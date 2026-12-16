@@ -19,6 +19,7 @@ import {
 } from '@mui/material'
 import ErrorBoundary from './components/ErrorBoundary'
 import NotFound from './components/NotFound'
+import { notifyError, notifySuccess } from './utils/store';
 
 const theme = createTheme({
   palette: {
@@ -38,9 +39,10 @@ const App = () => {
   const [userName, setUserName] = useState('')
   const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
-  const [notificationMessage, setNotificationMessage] = useState(null)
   const [blogs, setBlogs] = useState([])
   const [blogsLoaded, setBlogsLoaded] = useState(false)
+  
+  
 
   useEffect(() => {
     const loggedUserJSON = window.localStorage.getItem('loggedBlogappUser')
@@ -67,10 +69,8 @@ const App = () => {
       } catch (error) {
         if (!cancelled) {
           setBlogsLoaded(true)
-          setNotificationMessage({
-            text: error.response?.data?.error || 'Could not load blogs',
-            type: 'error',
-          })
+          notifyError(error.response?.data?.error || 'Could not load blogs')
+          
         }
       }
     }
@@ -93,11 +93,8 @@ const App = () => {
       setUserName('')
       setPassword('')
     } catch {
-      setNotificationMessage({ text: 'Wrong credentials', type: 'error' })
-      setTimeout(() => {
-        setNotificationMessage(null)
-      }, 5000)
-    }
+      notifyError('Wrong credentials')
+      }
   }
 
   const handleLogout = () => {
@@ -108,10 +105,7 @@ const App = () => {
 
   const createBlog = async (newBlog) => {
     if (!user?.token) {
-      setNotificationMessage({
-        text: 'You must be logged in to create a blog.',
-        type: 'error',
-      })
+      notifyError('You must be logged in to create a blog.')
       return false
     }
 
@@ -126,16 +120,10 @@ const App = () => {
       setBlogs(currentBlogs => [...currentBlogs, createdBlog])
       setUser(updatedUser)
       window.localStorage.setItem('loggedBlogappUser', JSON.stringify(updatedUser))
-      setNotificationMessage({
-        text: `Blog "${createdBlog.title}" created successfully.`,
-        type: 'success',
-      })
+      notifySuccess(`Blog "${createdBlog.title}" created successfully.`)
       return true
     } catch (error) {
-      setNotificationMessage({
-        text: error.response?.data?.error || 'Could not create blog',
-        type: 'error',
-      })
+      notifyError(error.response?.data?.error || 'Could not create blog')
       return false
     }
   }
@@ -159,19 +147,13 @@ const App = () => {
         window.localStorage.setItem('loggedBlogappUser', JSON.stringify(updatedUser))
       }
     } catch (error) {
-      setNotificationMessage({
-        text: error.response?.data?.error || 'Could not like blog',
-        type: 'error',
-      })
+      notifyError(error.response?.data?.error || 'Could not like blog')
     }
   }
 
   const handleDelete = async (blog) => {
     if (!user) {
-      setNotificationMessage({
-        text: 'You must be logged in to delete a blog.',
-        type: 'error',
-      })
+      notifyError('You must be logged in to delete a blog.')
       return false
     }
 
@@ -186,16 +168,10 @@ const App = () => {
       }
       setUser(updatedUser)
       window.localStorage.setItem('loggedBlogappUser', JSON.stringify(updatedUser))
-      setNotificationMessage({
-        text: `Blog "${blog.title}" deleted successfully.`,
-        type: 'success',
-      })
+      notifySuccess(`Blog "${blog.title}" deleted successfully.`)
       return true
     } catch (error) {
-      setNotificationMessage({
-        text: error.response?.data?.error || `Could not delete "${blog.title}"`,
-        type: 'error',
-      })
+      notifyError(error.response?.data?.error || `Could not delete "${blog.title}"`)
       return false
     }
   }
@@ -205,7 +181,7 @@ const App = () => {
       <CssBaseline />
       <Router>
         <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-          <Notification message={notificationMessage} />
+          <Notification />
           <AppBar
             component="nav"
             position="static"
