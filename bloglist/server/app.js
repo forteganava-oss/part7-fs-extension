@@ -6,7 +6,8 @@ const app = express()
 const blogsRouter = require('./controllers/blogs')
 const usersRouter = require('./controllers/users')
 const loginRouter = require('./controllers/login')
-const middleware = require('./utils/middleware');
+const middleware = require('./utils/middleware')
+const path = require('path')
 
 
 
@@ -26,6 +27,19 @@ app.use(middleware.tokenExtractor)
 app.use('/api/blogs',blogsRouter)
 app.use('/api/users',usersRouter)
 app.use('/api/login',loginRouter)
+app.get('/api/ping', (req,res) => {
+  res.json({message: 'pong', time: new Date().toISOString()})
+})
+const distPath = path.join(__dirname, '../client/dist')
+app.use(express.static(distPath))
+app.get('/{*splat}', (req, res, next) => {
+    if (req.path.startsWith('/api')) {
+      return next()
+    }
+    res.sendFile(path.join(distPath, 'index.html'))
+  })
+
+
 app.use(middleware.errorHandler)
 
 module.exports = app

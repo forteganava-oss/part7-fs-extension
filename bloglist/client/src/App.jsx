@@ -18,6 +18,7 @@ import {
   createTheme,
 } from '@mui/material'
 import ErrorBoundary from './components/ErrorBoundary'
+import NotFound from './components/NotFound'
 
 const theme = createTheme({
   palette: {
@@ -265,6 +266,7 @@ const App = () => {
                 <Route path="/create" element={
                   <AddBlogForm createBlog={createBlog} user={user} />
                 } />
+                <Route path="*" element={<NotFound />} />
 
               </Routes>
             </ErrorBoundary>
