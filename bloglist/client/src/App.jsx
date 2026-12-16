@@ -272,7 +272,7 @@ const App = () => {
             </ErrorBoundary>
           </Box>
           <Footer />
-        </Box>
+        </Box>   
       </Router>
     </ThemeProvider>
   )
