@@ -17,6 +17,7 @@ import {
   Toolbar,
   createTheme,
 } from '@mui/material'
+import ErrorBoundary from './components/ErrorBoundary'
 
 const theme = createTheme({
   palette: {
@@ -37,7 +38,7 @@ const App = () => {
   const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
   const [notificationMessage, setNotificationMessage] = useState(null)
-  const [blogs,setBlogs] = useState([])
+  const [blogs, setBlogs] = useState([])
   const [blogsLoaded, setBlogsLoaded] = useState(false)
 
   useEffect(() => {
@@ -224,47 +225,51 @@ const App = () => {
             </Toolbar>
           </AppBar>
           <Box component="main" sx={{ flex: 1 }}>
-            <Routes>
-              <Route
-                path="/"
-                element={
-                  <AllBlogs
-                    blogs={blogs}
-                    user={user}
-                    onLike={handleLike}
-                    onDelete={handleDelete}
-                  />
-                }
-              />
-              <Route
-                path="/blogs/:id"
-                element={
-                  <BlogDetails
-                    blogs={blogs}
-                    blogsLoaded={blogsLoaded}
-                    user={user}
-                    onLike={handleLike}
-                    onDelete={handleDelete}
-                  />
-                }
-              />
-              <Route path="/login" element={
-                user
-                  ? <Navigate to="/" replace />
-                  : <LoginForm
-                    userName={userName}
-                    password={password}
-                    setUserName={setUserName}
-                    setPassword={setPassword}
-                    handleLogin={handleLogin}
-                  />
-              } />
-              <Route path="/create" element={
-                <AddBlogForm createBlog={createBlog} user={user}/>
-              } />
-            </Routes>
+            <ErrorBoundary>
+              <Routes>
+
+                <Route
+                  path="/"
+                  element={
+                    <AllBlogs
+                      blogs={blogs}
+                      user={user}
+                      onLike={handleLike}
+                      onDelete={handleDelete}
+                    />
+                  }
+                />
+                <Route
+                  path="/blogs/:id"
+                  element={
+                    <BlogDetails
+                      blogs={blogs}
+                      blogsLoaded={blogsLoaded}
+                      user={user}
+                      onLike={handleLike}
+                      onDelete={handleDelete}
+                    />
+                  }
+                />
+                <Route path="/login" element={
+                  user
+                    ? <Navigate to="/" replace />
+                    : <LoginForm
+                      userName={userName}
+                      password={password}
+                      setUserName={setUserName}
+                      setPassword={setPassword}
+                      handleLogin={handleLogin}
+                    />
+                } />
+                <Route path="/create" element={
+                  <AddBlogForm createBlog={createBlog} user={user} />
+                } />
+
+              </Routes>
+            </ErrorBoundary>
           </Box>
-          <Footer/>
+          <Footer />
         </Box>
       </Router>
     </ThemeProvider>

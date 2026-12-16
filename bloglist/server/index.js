@@ -3,7 +3,10 @@ const path = require('path')
 const app = require('./app')
 const config = require('./utils/config')
 const logger = require('./utils/logger')
-
+app.use(express.json())
+app.get('/api/ping', (req,res) => {
+  res.json({message: 'pong', time: new Date().toISOString()})
+})
 if (process.env.NODE_ENV === 'production') {
   app.use(express.static(path.join(__dirname, '../client/dist')))
   app.get('/*splat', (req, res) => {
