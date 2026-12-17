@@ -1,21 +1,32 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Box, Button, Card, CardContent, Collapse, Link as MuiLink, Stack, Typography } from '@mui/material'
+import { useBlogs } from '../hooks/useBlogs'
+import  useUserContext from '../hooks/useUserContext'
 
-
-const BlogItem = ({ blog, user, onLike, onDelete, canLike }) => {
+const BlogItem = ({blog}) => {
+  const user = useUserContext()
+  const {
+    updateBlog: updateLikes,
+    deleteBlog: deleteBlogFromServer,
+    isDeleting,
+    isUpdating,
+  } = useBlogs()
   const [visible, setVisible] = useState(false)
   const blogOwnerId = typeof blog.user === 'string' ? blog.user : blog.user?.id
-  const isCreator = blogOwnerId === user?.id
+  const isCreator = Boolean(user?.id && blogOwnerId && blogOwnerId === user?.id)
   const handleDeleteButton = async () => {
     if (!window.confirm(`Remove blog "${blog.title}" by ${blog.author}?`)) {
       return
     }
-    await onDelete(blog)
+    await deleteBlogFromServer(blog.id)
+  }
+  const handleLike = () => {
+    updateLikes(blog.id)
   }
 
   return (
-    <Card component="article" elevation={0} sx={{ border: 1, borderColor: 'divider', borderRadius: 3 }}>
+    <Card component="article" elevation={1} sx={{ border: 1, borderColor: 'divider', borderRadius: 3, backgroundColor: 'lavender' }}>
       <CardContent sx={{ p: { xs: 2, sm: 2.5 }, '&:last-child': { pb: { xs: 2, sm: 2.5 } } }}>
         <Stack direction="row" spacing={2} sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
           <Box sx={{ minWidth: 0 }}>
@@ -44,11 +55,11 @@ const BlogItem = ({ blog, user, onLike, onDelete, canLike }) => {
             </MuiLink>
             <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', mt: 1.5 }}>
               <Typography variant="body2" color="text.secondary">{blog.likes} likes</Typography>
-              {(canLike || isCreator) && onLike && (
-                <Button size="small" variant="contained" onClick={() => onLike(blog)}>Like</Button>
+              { user && (
+                <Button size="small" variant="contained" onClick={handleLike} disabled={isUpdating}>Like</Button>
               )}
-              {isCreator && onDelete && (
-                <Button size="small" color="error" variant="outlined" onClick={handleDeleteButton}>
+              {isCreator && (
+                <Button size="small" color="error" variant="outlined" onClick={handleDeleteButton} disabled={isDeleting}>
                   Delete
                 </Button>
               )}
@@ -59,12 +70,16 @@ const BlogItem = ({ blog, user, onLike, onDelete, canLike }) => {
     </Card>
   )
 }
-const Blog = ({ blogs, user, onLike, onDelete, canLike }) => {
+const Blog = () => {
+  
+  const {blogs,isPending} = useBlogs()
+  if (isPending) {return  <div>...loading data</div>}
+
   const sortedBlogs = [...blogs].sort((a, b) => b.likes - a.likes)
   return (
     <Stack spacing={1.5}>
       {sortedBlogs.map(blog =>
-        <BlogItem key={blog.id} blog={blog} user={user} onLike={onLike} onDelete={onDelete} canLike={canLike} />
+        <BlogItem key={blog.id} blog={blog} />
       )}
     </Stack>
   )

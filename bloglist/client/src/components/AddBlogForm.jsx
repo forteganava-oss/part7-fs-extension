@@ -1,37 +1,23 @@
-import { useState,useEffect } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import Notification from './Notification'
 import { Box, Button, Paper, Stack, TextField, Typography } from '@mui/material'
-import { notifyError } from '../utils/store';
+import { notifyError } from '../utils/store'
+import useUserContext from '../hooks/useUserContext'
+import {useBlogs} from '../hooks/useBlogs'
 
-const AddBlogForm = ({ createBlog,user }) => {
+const AddBlogForm = () => {
+  const [user] = useUserContext()
   const navigate = useNavigate()
   const [newBlog, setNewBlog] = useState({ title:'',author:'',url:'' })
-  
-  useEffect(() => {
-    if (!user) {
-      notifyError('Not a user logged in')
-      const timer = setTimeout(() => {
-        navigate('/')
-      }, 3000)
-
-      return () => clearTimeout(timer)
-    }
-  }, [user, navigate])
-
-  if (!user) {
-    return (
-      <Box sx={{ maxWidth: 720, mx: 'auto', p: 3 }}>
-        <Notification />
-      </Box>
-    )
-  }
+  const {addBlog: addBlogToServer, isAdding} = useBlogs()
   const handleAddBlog = async (event) => {
     event.preventDefault()
-    const created = await createBlog(newBlog)
-    if (created) {
-      navigate('/')
+    if (!user?.token) {
+      notifyError("You must be logged in to create a blog.");
+      return false;
     }
+    const created = await addBlogToServer(newBlog)
+    if (created) navigate('/')
   }
 
   return (
@@ -63,7 +49,7 @@ const AddBlogForm = ({ createBlog,user }) => {
             onChange={({ target }) => setNewBlog({ ...newBlog, url: target.value })}
             fullWidth
           />
-          <Button type="submit" variant="contained" size="large" sx={{ alignSelf: 'flex-start' }}>
+          <Button type="submit" variant="contained" size="large" sx={{ alignSelf: 'flex-start' }} disabled={isAdding}>
             Create blog
           </Button>
         </Stack>

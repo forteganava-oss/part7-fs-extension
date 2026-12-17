@@ -1,5 +1,3 @@
-import { useEffect, useState } from "react";
-import loginService from "./services/loginService";
 import blogService from "./services/blogService";
 import Notification from "./components/Notification";
 import LoginForm from "./components/LoginForm";
@@ -18,111 +16,26 @@ import {
   AppBar,
   Box,
   Button,
-  CssBaseline,
-  ThemeProvider,
   Toolbar,
-  createTheme,
-} from "@mui/material";
+  } from "@mui/material";
 import ErrorBoundary from "./components/ErrorBoundary";
 import NotFound from "./components/NotFound";
-import { notifyError, notifySuccess } from "./utils/store";
-import { useBlogs } from './hooks/useBlogs'
+import useUserContext from './hooks/useUserContext'
 
-const theme = createTheme({
-  palette: {
-    mode: "light",
-    primary: { main: "#315eea" },
-    background: { default: "#f4f7fb", paper: "#ffffff" },
-  },
-  shape: { borderRadius: 12 },
-  typography: {
-    fontFamily:
-      'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-    button: { fontWeight: 600, textTransform: "none" },
-  },
-});
 
 const App = () => {
-  const [userName, setUserName] = useState("");
-  const [password, setPassword] = useState("");
-  const [user, setUser] = useState(null);
-
-  const [blogsLoaded, setBlogsLoaded] = useState(false);
-
-  useEffect(() => {
-    const loggedUserJSON = window.localStorage.getItem("loggedBlogappUser");
-    if (loggedUserJSON) {
-      const storedUser = JSON.parse(loggedUserJSON);
-      if (storedUser?.token && storedUser.id) {
-        setUser(storedUser);
-        blogService.setToken(storedUser.token);
-      } else {
-        window.localStorage.removeItem("loggedBlogappUser");
-      }
-    }
-  }, []);
-  const {blogs,isPending,isError,error, addBlog: addBlogToServer, deleteBlog: deleteBlogFromServer, updateBlog: updateLikesFromServer
-  } = useBlogs() 
-
   
+  const [user, setUser] = useUserContext();
 
-  const handleLogin = async (event) => {
-    event.preventDefault();
-    try {
-      const newUser = await loginService.login({
-        username: userName,
-        password,
-      });
-      window.localStorage.setItem("loggedBlogappUser", JSON.stringify(newUser));
-      blogService.setToken(newUser.token);
-      setUser(newUser);
-      setUserName("");
-      setPassword("");
-    } catch {
-      notifyError("Wrong credentials");
-    }
-  };
-
-  const handleLogout = () => {
+ 
+const handleLogout = () => {
     window.localStorage.removeItem("loggedBlogappUser");
     blogService.setToken(null);
     setUser(null);
-  };
-
-  const createBlog = async (newBlog) => {
-    if (!user?.token) {
-      notifyError("You must be logged in to create a blog.");
-      return false;
-    }
-
-    addBlogToServer(newBlog)
-    return true
-  };
-  if (isPending) {
-    return (
-      <div>loading data...</div>
-    )
   }
-  if (isError) {
-    notifyError(error)
-  }
-
-  const handleLike = async (blog) => {
-    updateLikesFromServer(blog.id)
-  };
-
-  const handleDelete = async (blog) => {
-    if (!user) {
-      notifyError("You must be logged in to delete a blog.");
-      return false;
-    }
-
-    deleteBlogFromServer(blog.id)
-  };
-
+ 
   return (
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
+    
       <Router>
         <Box
           sx={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}
@@ -132,7 +45,7 @@ const App = () => {
             component="nav"
             position="static"
             color="inherit"
-            elevation={0}
+            elevation={1}
             sx={{
               borderBottom: 1,
               borderColor: "divider",
@@ -175,24 +88,13 @@ const App = () => {
                 <Route
                   path="/"
                   element={
-                    <AllBlogs
-                      blogs={blogs}
-                      user={user}
-                      onLike={handleLike}
-                      onDelete={handleDelete}
-                    />
+                    <AllBlogs/>
                   }
                 />
                 <Route
                   path="/blogs/:id"
                   element={
-                    <BlogDetails
-                      blogs={blogs}
-                      blogsLoaded={blogsLoaded}
-                      user={user}
-                      onLike={handleLike}
-                      onDelete={handleDelete}
-                    />
+                    <BlogDetails />
                   }
                 />
                 <Route
@@ -201,19 +103,13 @@ const App = () => {
                     user ? (
                       <Navigate to="/" replace />
                     ) : (
-                      <LoginForm
-                        userName={userName}
-                        password={password}
-                        setUserName={setUserName}
-                        setPassword={setPassword}
-                        handleLogin={handleLogin}
-                      />
+                      <LoginForm />
                     )
                   }
                 />
                 <Route
                   path="/create"
-                  element={<AddBlogForm createBlog={createBlog} user={user} />}
+                  element={<AddBlogForm />}
                 />
                 <Route path="*" element={<NotFound />} />
               </Routes>
@@ -222,7 +118,7 @@ const App = () => {
           <Footer />
         </Box>
       </Router>
-    </ThemeProvider>
+   
   );
 };
 

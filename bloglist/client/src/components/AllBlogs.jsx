@@ -1,7 +1,21 @@
 import Blog from './Blog'
 import { Box, Chip, Container, Stack, Typography } from '@mui/material'
+import {notifyError} from '../utils/store'
+import {useEffect} from 'react'
 
-const AllBlogs = ({ blogs, user, onLike, onDelete }) => (
+import { useBlogs } from '../hooks/useBlogs'
+
+const AllBlogs = () => {
+  
+  const { blogs, isPending,isError,error } = useBlogs()
+ 
+  useEffect(() => {
+    if (isError) {
+      notifyError(error?.message || 'Could not load blogs')
+    }
+  }, [isError, error])
+   if (isPending) {return  <div>...loading data</div>}
+  return (
   <Container component="section" maxWidth="md" sx={{ py: { xs: 4, sm: 7 } }}>
     <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
       <Box>
@@ -14,17 +28,11 @@ const AllBlogs = ({ blogs, user, onLike, onDelete }) => (
     </Stack>
     {blogs.length > 0
       ? (
-        <Blog
-          blogs={blogs}
-          user={user}
-          canLike={Boolean(user)}
-          onLike={onLike}
-          onDelete={onDelete}
-        />
+        <Blog />
       )
       : <Typography color="text.secondary">No blogs to display.</Typography>}
   </Container>
-)
+)}
 
 export default AllBlogs
 

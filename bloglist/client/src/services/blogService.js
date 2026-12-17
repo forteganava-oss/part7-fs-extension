@@ -3,8 +3,12 @@ const baseUrl = '/api/blogs'
 
 let token = null
 const setToken = newToken => {
-  token = `Bearer ${newToken}`
+  token = newToken ? `Bearer ${newToken}` : null
 }
+
+const getAuthConfig = () => token
+  ? { headers: { Authorization: token } }
+  : {}
 
 const getAll = async () => {
   const response = await axios.get(baseUrl)
@@ -12,34 +16,22 @@ const getAll = async () => {
 }
 
 const create = async newObject => {
-  const config = {
-    headers: { Authorization: token }
-  }
-  const response = await axios.post(baseUrl,newObject,config)
+  const response = await axios.post(baseUrl,newObject,getAuthConfig())
   return response.data
 }
 
 const update = async (id, updatedObject) => {
-  const config = {
-    headers: { Authorization: token }
-  }
-  const response = await axios.put(`${baseUrl}/${id}`, updatedObject, config)
+  const response = await axios.put(`${baseUrl}/${id}`, updatedObject, getAuthConfig())
   return response.data
 }
 
 const like = async id => {
-  const config = {
-    headers: { Authorization: token }
-  }
-  const response = await axios.post(`${baseUrl}/${id}/likes`, {}, config)
+  const response = await axios.post(`${baseUrl}/${id}/likes`, {}, getAuthConfig())
   return response.data
 }
 
 const remove = async id => {
-  const config = {
-    headers: { Authorization: token }
-  }
-  const response = await axios.delete(`${baseUrl}/${id}`, config)
+  const response = await axios.delete(`${baseUrl}/${id}`, getAuthConfig())
   return response.data
 }
 

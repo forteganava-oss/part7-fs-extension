@@ -1,7 +1,18 @@
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Button, Card, CardContent, Container, Link as MuiLink, Stack, Typography } from '@mui/material'
+import {useBlogs} from '../hooks/useBlogs'
+import useUserContext from '../hooks/useUserContext'
 
-const BlogDetails = ({ blogs, blogsLoaded, user, onLike, onDelete }) => {
+const BlogDetails = () => {
+  const user = useUserContext()
+  const {
+    blogs = [],
+    isPending,
+    isDeleting,
+    isUpdating,
+    updateBlog: updateLikes,
+    deleteBlog: deleteBlogFromServer,
+  } = useBlogs()
   const { id } = useParams()
   const navigate = useNavigate()
   const blog = blogs.find(item => item.id === id)
@@ -10,7 +21,7 @@ const BlogDetails = ({ blogs, blogsLoaded, user, onLike, onDelete }) => {
     return (
       <Container maxWidth="md" sx={{ py: 6 }}>
         <Typography color="text.secondary" sx={{ mb: 2 }}>
-          {blogsLoaded ? 'Blog not found.' : 'Loading blog...'}
+          {isPending ? 'Loading blog...' : 'Blog not found'}
         </Typography>
         <MuiLink component={Link} to="/">Back to blogs</MuiLink>
       </Container>
@@ -18,16 +29,17 @@ const BlogDetails = ({ blogs, blogsLoaded, user, onLike, onDelete }) => {
   }
 
   const blogOwnerId = typeof blog.user === 'string' ? blog.user : blog.user?.id
-  const isCreator = blogOwnerId === user?.id
+  const isCreator = Boolean(user?.id && blogOwnerId && blogOwnerId === user.id)
 
   const handleDelete = async () => {
     if (!window.confirm(`Remove blog "${blog.title}" by ${blog.author}?`)) {
       return
     }
-    const deleted = await onDelete(blog)
-    if (deleted) {
-      navigate('/')
-    }
+    const deleted = await deleteBlogFromServer(blog.id)
+    if (deleted) navigate('/')
+  }
+  const handleLike = () => {
+    updateLikes(blog.id)
   }
 
   return (
@@ -50,12 +62,12 @@ const BlogDetails = ({ blogs, blogsLoaded, user, onLike, onDelete }) => {
           </Typography>
           <Stack direction="row" spacing={1}>
             {user && (
-              <Button variant="contained" onClick={() => onLike(blog)}>
+              <Button variant="contained" onClick={handleLike} disabled={isUpdating}>
                 Like
               </Button>
             )}
-            {isCreator && onDelete && (
-              <Button color="error" variant="outlined" onClick={handleDelete}>
+            {isCreator && (
+              <Button color="error" variant="outlined" onClick={handleDelete} disabled={isDeleting}>
                 Delete
               </Button>
             )}

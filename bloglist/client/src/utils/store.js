@@ -24,6 +24,8 @@ export const useNotificationStore = create((set) => {
   };
 });
 
+
+
 export const notifyError = (message) =>  useNotificationStore.getState().error(message)
 export const notifySuccess = (message) => useNotificationStore.getState().success(message)
 export const useNotificationMessage = () => useNotificationStore(state => state.notificationMessage)

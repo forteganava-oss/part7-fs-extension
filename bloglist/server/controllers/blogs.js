@@ -1,5 +1,4 @@
 const blogRouter = require('express').Router()
-const jwt = require('jsonwebtoken')
 
 const Blog = require('../models/blog')
 const User = require('../models/user')
@@ -46,15 +45,10 @@ blogRouter.post('/:id/likes', userExtractor, async (request, response, next) => 
   }
 })
 
-blogRouter.delete('/:id', async (request, response, next) => {
+blogRouter.delete('/:id', userExtractor, async (request, response, next) => {
   try {
-    const decodedToken = jwt.verify(request.token, process.env.SECRET)
-    if (!decodedToken.id) {
-      return response.status(401).json({ error: 'token invalid' })
-    }
-
     const blog = await Blog.findById(request.params.id).orFail()
-    if (!blog.user || blog.user.toString() !== decodedToken.id.toString()) {
+    if (!blog.user || blog.user.toString() !== request.user._id.toString()) {
       return response.status(401).json({ error: 'only creator can delete a blog' })
     }
 
