@@ -2,15 +2,15 @@ import { useState,useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Notification from './Notification'
 import { Box, Button, Paper, Stack, TextField, Typography } from '@mui/material'
-import { useNotificationStore } from '../utils/store';
+import { notifyError } from '../utils/store';
 
 const AddBlogForm = ({ createBlog,user }) => {
   const navigate = useNavigate()
   const [newBlog, setNewBlog] = useState({ title:'',author:'',url:'' })
-  const errorMessage = useNotificationStore()
+  
   useEffect(() => {
     if (!user) {
-      errorMessage('Not a user logged in')
+      notifyError('Not a user logged in')
       const timer = setTimeout(() => {
         navigate('/')
       }, 3000)
