@@ -61,7 +61,8 @@ const App = () => {
       }
     }
   }, []);
-  const {blogs,isPending,isError,error, addBlog: addBlogToServer} = useBlogs() 
+  const {blogs,isPending,isError,error, addBlog: addBlogToServer, deleteBlog: deleteBlogFromServer, updateBlog: updateLikesFromServer
+  } = useBlogs() 
 
   
 
@@ -107,29 +108,7 @@ const App = () => {
   }
 
   const handleLike = async (blog) => {
-    try {
-      const updatedBlog = await blogService.like(blog.id);
-      setBlogs((currentBlogs) =>
-        currentBlogs.map((currentBlog) =>
-          currentBlog.id === updatedBlog.id ? updatedBlog : currentBlog,
-        ),
-      );
-      if (user) {
-        const updatedUser = {
-          ...user,
-          blogs: user.blogs.map((currentBlog) =>
-            currentBlog.id === updatedBlog.id ? updatedBlog : currentBlog,
-          ),
-        };
-        setUser(updatedUser);
-        window.localStorage.setItem(
-          "loggedBlogappUser",
-          JSON.stringify(updatedUser),
-        );
-      }
-    } catch (error) {
-      notifyError(error.response?.data?.error || "Could not like blog");
-    }
+    updateLikesFromServer(blog.id)
   };
 
   const handleDelete = async (blog) => {
@@ -138,28 +117,7 @@ const App = () => {
       return false;
     }
 
-    try {
-      await blogService.remove(blog.id);
-      setBlogs((currentBlogs) =>
-        currentBlogs.filter((currentBlog) => currentBlog.id !== blog.id),
-      );
-      const updatedUser = {
-        ...user,
-        blogs: (user.blogs || []).filter((userBlog) => userBlog.id !== blog.id),
-      };
-      setUser(updatedUser);
-      window.localStorage.setItem(
-        "loggedBlogappUser",
-        JSON.stringify(updatedUser),
-      );
-      notifySuccess(`Blog "${blog.title}" deleted successfully.`);
-      return true;
-    } catch (error) {
-      notifyError(
-        error.response?.data?.error || `Could not delete "${blog.title}"`,
-      );
-      return false;
-    }
+    deleteBlogFromServer(blog.id)
   };
 
   return (
