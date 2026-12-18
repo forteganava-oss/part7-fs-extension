@@ -1,19 +1,12 @@
 import Blog from './Blog'
 import { Box, Chip, Container, Stack, Typography } from '@mui/material'
-import {notifyError} from '../utils/store'
-import {useEffect} from 'react'
 
 import { useBlogs } from '../hooks/useBlogs'
 
 const AllBlogs = () => {
   
-  const { blogs, isPending,isError,error } = useBlogs()
- 
-  useEffect(() => {
-    if (isError) {
-      notifyError(error?.message || 'Could not load blogs')
-    }
-  }, [isError, error])
+  const { blogs, isPending} = useBlogs()
+   
    if (isPending) {return  <div>...loading data</div>}
   return (
   <Container component="section" maxWidth="md" sx={{ py: { xs: 4, sm: 7 } }}>

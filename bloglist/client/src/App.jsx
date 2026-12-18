@@ -4,6 +4,7 @@ import LoginForm from "./components/LoginForm";
 import Footer from "./components/Footer";
 import AllBlogs from "./components/AllBlogs";
 import BlogDetails from "./components/BlogDetails";
+import Users from  './components/Users'
 import {
   BrowserRouter as Router,
   Routes,
@@ -49,7 +50,7 @@ const handleLogout = () => {
             sx={{
               borderBottom: 1,
               borderColor: "divider",
-              bgcolor: "rgba(255,255,255,0.9)",
+              bgcolor: "rgba(182, 181, 231, 0.39)",
             }}
           >
             <Toolbar
@@ -63,6 +64,13 @@ const handleLogout = () => {
                 sx={{ mr: "auto", fontSize: 18, fontWeight: 750 }}
               >
                 Blog List
+              </Button>
+              <Button
+                component={Link}
+                to="/users"
+                color="primary"
+                sx={{ mr: "auto", fontSize: 18, fontWeight: 750 }}
+              > Users 
               </Button>
               {user ? (
                 <Button variant="outlined" onClick={handleLogout}>
@@ -111,6 +119,10 @@ const handleLogout = () => {
                   path="/create"
                   element={<AddBlogForm />}
                 />
+                <Route 
+                    path="/users"
+                    element={<Users />}
+                    />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </ErrorBoundary>

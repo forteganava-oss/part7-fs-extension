@@ -9,7 +9,10 @@ const readStoredUser = () => {
         if (storedUser?.token && storedUser.id){
             return storedUser
         }
-        } catch {}
+        } catch {
+            window.localStorage.removeItem('loggedBlogappUser')
+            return null
+        }
         window.localStorage.removeItem('loggedBlogappUser')
         return null
 }

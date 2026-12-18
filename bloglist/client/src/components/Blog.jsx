@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom'
 import { Box, Button, Card, CardContent, Collapse, Link as MuiLink, Stack, Typography } from '@mui/material'
 import { useBlogs } from '../hooks/useBlogs'
 import  useUserContext from '../hooks/useUserContext'
+import { useNavigate } from 'react-router-dom'
 
 const BlogItem = ({blog}) => {
-  const user = useUserContext()
+  const [user] = useUserContext()
+  const navigate = useNavigate()
   const {
     updateBlog: updateLikes,
     deleteBlog: deleteBlogFromServer,
@@ -19,7 +21,9 @@ const BlogItem = ({blog}) => {
     if (!window.confirm(`Remove blog "${blog.title}" by ${blog.author}?`)) {
       return
     }
-    await deleteBlogFromServer(blog.id)
+    deleteBlogFromServer(blog.id, {
+      onSuccess: () => navigate('/')
+    })
   }
   const handleLike = () => {
     updateLikes(blog.id)

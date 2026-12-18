@@ -3,8 +3,9 @@ import { Button, Card, CardContent, Container, Link as MuiLink, Stack, Typograph
 import {useBlogs} from '../hooks/useBlogs'
 import useUserContext from '../hooks/useUserContext'
 
+
 const BlogDetails = () => {
-  const user = useUserContext()
+  const [user] = useUserContext()
   const {
     blogs = [],
     isPending,
@@ -35,8 +36,10 @@ const BlogDetails = () => {
     if (!window.confirm(`Remove blog "${blog.title}" by ${blog.author}?`)) {
       return
     }
-    const deleted = await deleteBlogFromServer(blog.id)
-    if (deleted) navigate('/')
+    deleteBlogFromServer(blog.id, {
+      onSuccess: () => navigate('/')
+    })
+    
   }
   const handleLike = () => {
     updateLikes(blog.id)
