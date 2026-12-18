@@ -1,4 +1,5 @@
 import blogService from "./services/blogService";
+import { removeUser } from "./services/persistentUser";
 import Notification from "./components/Notification";
 import LoginForm from "./components/LoginForm";
 import Footer from "./components/Footer";
@@ -31,7 +32,7 @@ const App = () => {
 
  
 const handleLogout = () => {
-    window.localStorage.removeItem("loggedBlogappUser");
+    removeUser();
     blogService.setToken(null);
     setUser(null);
   }
@@ -61,6 +62,7 @@ const handleLogout = () => {
               <Button
                 component={Link}
                 to="/"
+                aria-label="blogs"
                 color="primary"
                 sx={{ mr: "auto", fontSize: 18, fontWeight: 750 }}
               >
@@ -69,16 +71,17 @@ const handleLogout = () => {
               <Button
                 component={Link}
                 to="/users"
+                aria-label="users"
                 color="primary"
                 sx={{ mr: "auto", fontSize: 18, fontWeight: 750 }}
               > Users 
               </Button>
               {user ? (
-                <Button variant="outlined" onClick={handleLogout}>
+                <Button variant="outlined" onClick={handleLogout} aria-label="logout">
                   Log out
                 </Button>
               ) : (
-                <Button component={Link} to="/login">
+                <Button component={Link} to="/login" aria-label="login">
                   Login
                 </Button>
               )}

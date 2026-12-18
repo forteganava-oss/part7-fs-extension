@@ -14,10 +14,10 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: 'npm run start:test',
+      command: 'npm run start-test',
       cwd: '../bloglist/server',
       url: 'http://localhost:3001/api/blogs',
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
     },
     {
       command: 'npm run dev',

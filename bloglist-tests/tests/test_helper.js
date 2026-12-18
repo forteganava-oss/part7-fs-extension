@@ -1,7 +1,10 @@
 const SERVER_URL = 'http://localhost:3001'
 
 export const resetDatabase = async request => {
-  await request.post(`${SERVER_URL}/api/testing/reset`)
+  const response = await request.post(`${SERVER_URL}/api/testing/reset`)
+  if (!response.ok()) {
+    throw new Error(`Database reset failed: ${response.status()}`)
+  }
 }
 
 export const createUser = async (request, user) => {

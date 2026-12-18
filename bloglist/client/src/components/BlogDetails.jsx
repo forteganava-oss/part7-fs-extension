@@ -35,6 +35,10 @@ const BlogDetails = () => {
     )
   }
 
+  if (!blog.user) {
+    throw new Error('Blog owner is missing')
+  }
+
   const blogOwnerId = typeof blog.user === 'string' ? blog.user : blog.user?.id
   const isCreator = Boolean(user?.id && blogOwnerId && blogOwnerId === user.id)
 
@@ -99,7 +103,7 @@ const BlogDetails = () => {
       >
         <TextField
             id="blog-comment"
-            label="Title"
+            label="Comment"
             value={newComment}
             placeholder= 'add a comment'
             onChange={({ target }) =>
@@ -114,7 +118,7 @@ const BlogDetails = () => {
             sx={{ alignSelf: 'flex-start', ml: 2 }}
             disabled={isCommenting}
           >
-            Add new comment
+            Add comment
           </Button>
       </Paper>
           

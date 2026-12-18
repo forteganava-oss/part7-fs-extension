@@ -6,6 +6,9 @@ const app = express()
 const blogsRouter = require('./controllers/blogs')
 const usersRouter = require('./controllers/users')
 const loginRouter = require('./controllers/login')
+const Blog = require('./models/blog')
+const User = require('./models/user')
+
 const middleware = require('./utils/middleware')
 const path = require('path')
 
@@ -27,6 +30,20 @@ app.use(middleware.tokenExtractor)
 app.use('/api/blogs',blogsRouter)
 app.use('/api/users',usersRouter)
 app.use('/api/login',loginRouter)
+if (
+  process.env.NODE_ENV === 'test' &&
+  process.env.TEST_MONGODB_URI &&
+  process.env.TEST_MONGODB_URI !== process.env.MONGODB_URI
+) {
+  app.post('/api/testing/reset', async (request, response, next) => {
+    try {
+      await Promise.all([Blog.deleteMany({}), User.deleteMany({})])
+      response.status(204).end()
+    } catch (error) {
+      next(error)
+    }
+  })
+}
 app.get('/api/ping', (req,res) => {
   res.json({message: 'pong', time: new Date().toISOString()})
 })

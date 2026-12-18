@@ -9,6 +9,7 @@ import {
 } from "@mui/material";
 import blogService from "../services/blogService";
 import loginService from "../services/loginService";
+import { saveUser } from "../services/persistentUser";
 import { notifyError } from "../utils/store";
 import useUserContext from "../hooks/useUserContext";
 
@@ -23,7 +24,7 @@ const LoginForm = () => {
         username: userName,
         password,
       });
-      window.localStorage.setItem("loggedBlogappUser", JSON.stringify(newUser));
+      saveUser(newUser);
       blogService.setToken(newUser.token);
       setUser(newUser);
       setUserName("");
@@ -94,7 +95,7 @@ const LoginForm = () => {
             autoComplete="current-password"
             fullWidth
           />
-          <Button type="submit" variant="contained" size="large" fullWidth>
+          <Button type="submit" variant="contained" size="large" fullWidth aria-label="login">
             Log in
           </Button>
         </Stack>

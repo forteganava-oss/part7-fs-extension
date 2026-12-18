@@ -13,7 +13,7 @@ const AllBlogs = () => {
     <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
       <Box>
         <Typography variant="overline" color="primary.main" fontWeight={700}>BLOG LIST</Typography>
-        <Typography variant="h4" component="h1" fontWeight={750} letterSpacing="-0.035em">
+        <Typography variant="h4" component="h1" aria-label="blogs" fontWeight={750} letterSpacing="-0.035em">
           Latest posts
         </Typography>
       </Box>
