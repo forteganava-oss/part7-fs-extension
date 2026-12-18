@@ -5,6 +5,7 @@ import Footer from "./components/Footer";
 import AllBlogs from "./components/AllBlogs";
 import BlogDetails from "./components/BlogDetails";
 import Users from  './components/Users'
+import UserDetails from './components/UserDetails'
 import {
   BrowserRouter as Router,
   Routes,
@@ -123,6 +124,10 @@ const handleLogout = () => {
                     path="/users"
                     element={<Users />}
                     />
+                <Route 
+                  path="/users/:id"
+                  element={<UserDetails />}
+                  />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </ErrorBoundary>
