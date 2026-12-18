@@ -49,8 +49,9 @@ export const useBlogs = () => {
         onSuccess: (updatedBlog) => {
             queryClient.setQueryData(['blogs'], blogs => 
             (blogs ?? []).map(blog => blog.id === updatedBlog.id ? updatedBlog : blog),
-            notifySuccess('Comment successfully added')
+            
             )
+            notifySuccess('Comment successfully added')
         },
         onError: (error) => handleError(error, 'Could not add comment')
     })
