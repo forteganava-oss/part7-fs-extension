@@ -60,15 +60,29 @@ const BlogDetails = () => {
           <MuiLink href={blog.url} target="_blank" rel="noreferrer" underline="hover">
             {blog.url}
           </MuiLink>
-          <Typography color="text.secondary" sx={{ mt: 2.5, mb: 2 }}>
-            {blog.likes} likes
+          <Typography color="text.secondary" sx={{ mb: 2 }}>
+            added by {blog.user?.name || 'unknown'}
           </Typography>
-          <Stack direction="row" spacing={1}>
-            {user && (
+          <Typography color="text.secondary" sx={{ mt: 2.5, mb: 2 }}>
+            {blog.likes} likes {user && (
               <Button variant="contained" onClick={handleLike} disabled={isUpdating}>
                 Like
               </Button>
             )}
+          </Typography>
+          <Typography sx={{ mt: 2.5, mb: 2, fontSize: '1.23rem', fontWeight: 600 }}>
+            comments
+          </Typography>
+          {
+            blog.comments.length > 0 && 
+              blog.comments.map ( (comment,index) => 
+                <Typography key={index} color="text.secondary" sx={{ mt: 2.5, mb: 2 }}>
+                  {comment}
+                </Typography>
+              )
+          }
+          <Stack direction="row" spacing={1}>
+            
             {isCreator && (
               <Button color="error" variant="outlined" onClick={handleDelete} disabled={isDeleting}>
                 Delete

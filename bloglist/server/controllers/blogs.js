@@ -45,6 +45,18 @@ blogRouter.post('/:id/likes', userExtractor, async (request, response, next) => 
   }
 })
 
+blogRouter.post('/:id/comments', async (request, response, next) => {
+  try {
+    const blog = await Blog.findById(request.params.id).orFail()
+    const {comment} = request.body
+    blog.comments = blog.comments.concat(comment) 
+    const updatedBlog = await blog.save()
+    response.status(200).json(updatedBlog)  
+  } catch (error) {
+    next(error)
+  }
+})
+
 blogRouter.delete('/:id', userExtractor, async (request, response, next) => {
   try {
     const blog = await Blog.findById(request.params.id).orFail()
