@@ -44,6 +44,17 @@ export const useBlogs = () => {
         onError: (error) => handleError(error, 'Could not update likes')
     })
 
+    const commentBlogMutation = useMutation({
+        mutationFn: ({ id, comment }) => blogService.addComment(id, { comment }),
+        onSuccess: (updatedBlog) => {
+            queryClient.setQueryData(['blogs'], blogs => 
+            (blogs ?? []).map(blog => blog.id === updatedBlog.id ? updatedBlog : blog),
+            notifySuccess('Comment successfully added')
+            )
+        },
+        onError: (error) => handleError(error, 'Could not add comment')
+    })
+
     return {
         blogs: result.data,
         isPending: result.isPending,
@@ -52,9 +63,11 @@ export const useBlogs = () => {
         isAdding: newBlogMutation.isPending,
         isDeleting: deleteBlogMutation.isPending,
         isUpdating: likeBlogMutation.isPending,
+        isCommenting: commentBlogMutation.isPending,
         addBlog: newBlogMutation.mutate,
         deleteBlog: deleteBlogMutation.mutate,
         updateBlog: likeBlogMutation.mutate,
+        newComment: commentBlogMutation.mutate, 
     }
 
     

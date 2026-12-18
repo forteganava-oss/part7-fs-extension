@@ -30,9 +30,14 @@ const like = async id => {
   return response.data
 }
 
+const addComment = async (id,commentObject) => {
+  const response = await axios.post(`${baseUrl}/${id}/comments`,commentObject,getAuthConfig())
+  return response.data
+}
+
 const remove = async id => {
   const response = await axios.delete(`${baseUrl}/${id}`, getAuthConfig())
   return response.data
 }
 
-export default { getAll, create, update, like, remove, setToken }
+export default { getAll, create, update, like, remove, setToken, addComment }

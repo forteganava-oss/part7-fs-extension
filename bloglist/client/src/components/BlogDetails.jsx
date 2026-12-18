@@ -1,7 +1,8 @@
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Button, Card, CardContent, Container, Link as MuiLink, Stack, Typography } from '@mui/material'
+import { Button, Card, CardContent, Container, Link as MuiLink, Stack, Typography, TextField, Paper } from '@mui/material'
 import {useBlogs} from '../hooks/useBlogs'
 import useUserContext from '../hooks/useUserContext'
+import {useState} from 'react'
 
 
 const BlogDetails = () => {
@@ -11,9 +12,14 @@ const BlogDetails = () => {
     isPending,
     isDeleting,
     isUpdating,
+    isCommenting,
     updateBlog: updateLikes,
     deleteBlog: deleteBlogFromServer,
+    newComment: addNewComment,
+    
+  
   } = useBlogs()
+  const [newComment,setNewComment] = useState('')
   const { id } = useParams()
   const navigate = useNavigate()
   const blog = blogs.find(item => item.id === id)
@@ -44,6 +50,13 @@ const BlogDetails = () => {
   const handleLike = () => {
     updateLikes(blog.id)
   }
+  const handleComment = (e) => {
+    e.preventDefault()
+    
+    addNewComment({id: blog.id, comment: newComment}, {
+      onSuccess: () => setNewComment(''),
+    })
+  }
 
   return (
     <Container maxWidth="md" sx={{ py: { xs: 4, sm: 6 } }}>
@@ -73,13 +86,45 @@ const BlogDetails = () => {
           <Typography sx={{ mt: 2.5, mb: 2, fontSize: '1.23rem', fontWeight: 600 }}>
             comments
           </Typography>
+          <Paper
+        component="form"
+        onSubmit={handleComment}
+        elevation={0}
+        sx={{
+          p: { xs: 3, sm: 4 },
+          border: 1,
+          borderColor: 'divider',
+          borderRadius: 4,
+        }}
+      >
+        <TextField
+            id="blog-comment"
+            label="Title"
+            value={newComment}
+            placeholder= 'add a comment'
+            onChange={({ target }) =>
+              setNewComment(target.value)
+            }
+            
+          />
+          <Button
+            type="submit"
+            variant="contained"
+            size="large"
+            sx={{ alignSelf: 'flex-start', ml: 2 }}
+            disabled={isCommenting}
+          >
+            Add new comment
+          </Button>
+      </Paper>
+          
           {
             blog.comments.length > 0 && 
               blog.comments.map ( (comment,index) => 
                 <Typography key={index} color="text.secondary" sx={{ mt: 2.5, mb: 2 }}>
                   {comment}
                 </Typography>
-              )
+              ) || 'no comments yet'
           }
           <Stack direction="row" spacing={1}>
             
