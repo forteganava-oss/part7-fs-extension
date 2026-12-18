@@ -29,7 +29,7 @@ const Users = () => {
           List of registered Users:
         </Typography>
       </Box>
-      <TableContainer component={Paper} elevation={0} sx={{ border: 1, borderColor: 'divider' }}>
+      <TableContainer component={Paper} elevation={1} sx={{ border: 1, borderColor: 'divider', backgroundColor: 'rgba(156, 191, 225, 0.26)' }}>
         <Table>
           <TableHead>
             <TableRow>
